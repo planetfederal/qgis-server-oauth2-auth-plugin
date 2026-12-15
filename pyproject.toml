@@ -1,0 +1,24 @@
+[tool.ruff]
+exclude = [
+  ".git",
+  ".mypy_cache",
+  ".?venv",
+  "dist",
+  "ci-cd",
+  "build",
+  ".env",
+  "__pycache__",
+]
+line-length = 150
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "B"]
+extend-ignore = [
+  "E203",
+  "E501",
+  "E701",
+  "TRY002",
+  "F405",
+  "F403",
+] # For compatibility with Black (optional)

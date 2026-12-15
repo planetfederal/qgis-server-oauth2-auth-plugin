@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 QGIS Server OAuth Auth0 filter
 
@@ -8,21 +7,17 @@ the Free Software Foundation; either version 2 of the License, or
 (at your option) any later version.
 """
 
-__author__ = 'Alessandro Pasotti'
-__date__ = '05/15/2016'
-# This will get replaced with a git SHA1 when you do a git archive
-__revision__ = '$Format:%H$'
-
-
-import requests
 import json
 
-from .base import OAuth2FilterBase
+import requests
+
 from oauth_settings import *
 
-class OAuth2FilterAuth0(OAuth2FilterBase):
+from .base import OAuth2FilterBase
 
-    verify_url = OAUTH2_VERIFY_URL
+
+class OAuth2FilterAuth0(OAuth2FilterBase):
+    verify_url = bool(OAUTH2_VERIFY_URL)
 
     def verify_access_token(self, access_token):
         """
@@ -31,13 +26,13 @@ class OAuth2FilterAuth0(OAuth2FilterBase):
         """
         if not self.verify_url:
             return False
-        response = requests.get(self.verify_url, headers={'Authorization', 'Bearer %s' % access_token})
+        response = requests.get(self.verify_url, headers={"Authorization", f"Bearer {access_token}"})
         # Invalid token returns 400
         if response.status_code != 200:
             return False
         try:
             profile = json.loads(response.text)
-            if profile.get('clientID', '') == OAUTH2_CLIENT_ID:
+            if profile.get("clientID", "") == OAUTH2_CLIENT_ID:
                 return profile
-        except:
+        except:  # noqa: E722
             return False

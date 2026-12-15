@@ -3,6 +3,5 @@ werkzeug
 httplib2
 oauth2
 requests
-git+https://github.com/elpaso/oauth2lib.git
 
 # test requirements

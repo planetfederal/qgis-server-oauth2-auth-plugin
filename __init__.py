@@ -1,19 +1,22 @@
-# -*- coding: utf-8 -*-
 """
- This script initializes the plugin, making it known to QGIS.
+This script initializes the plugin, making it known to QGIS.
 """
 
-import os
-import site
+# import os
+# import site
 
-site.addsitedir(os.path.abspath(os.path.dirname(__file__) + '/ext-libs'))
+from qgis.core import *
+
+# site.addsitedir(os.path.abspath(os.path.dirname(__file__) + "/ext-libs"))
 
 
 def serverClassFactory(serverIface):
-    from OAuthServer import OAuthServer
+    from .oauth_server import OAuthServer
+
     return OAuthServer(serverIface)
 
 
 def classFactory(iface):
-    from OAuthServer import FakeOAuthServer
+    from .oauth_server import FakeOAuthServer
+
     return FakeOAuthServer(iface)
