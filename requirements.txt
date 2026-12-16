@@ -3,5 +3,6 @@ werkzeug
 httplib2
 oauth2
 requests
+pyjwt
 
 # test requirements

@@ -13,6 +13,7 @@ import traceback
 from time import time
 from urllib import parse as urlparser
 
+import jwt
 from qgis.core import *
 from qgis.server import *
 
@@ -197,6 +198,11 @@ class OAuth2FilterBase(QgsServerFilter):
       access_token = dict(urlparser.parse_qsl(content))
     except (AttributeError, TypeError):
       access_token = content
+      claims = jwt.decode(
+        access_token,
+        options={"verify_signature": False},
+      )
+      self.log(f"authenticated: claims: {claims}")
     self.token_storage[access_token["access_token"]] = str(access_token).encode("utf-8")
     self.log(f"authenticated: Storing access_token {access_token}")
 
