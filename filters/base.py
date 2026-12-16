@@ -199,7 +199,7 @@ class OAuth2FilterBase(QgsServerFilter):
     except (AttributeError, TypeError):
       access_token = content
       claims = jwt.decode(
-        access_token,
+        access_token.encode("utf-8"),
         options={"verify_signature": False},
       )
       self.log(f"authenticated: claims: {claims}")
