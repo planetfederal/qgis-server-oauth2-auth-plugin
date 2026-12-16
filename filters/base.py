@@ -200,7 +200,7 @@ class OAuth2FilterBase(QgsServerFilter):
       access_token = content
       try:
         claims = jwt.decode(
-          str(access_token["access_token"]).encode("utf-8"),
+          str(access_token["id_token"]).encode("utf-8"),
           options={"verify_signature": False},
         )
         self.log(f"authenticated: claims: {claims}")
