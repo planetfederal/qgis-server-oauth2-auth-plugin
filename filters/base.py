@@ -42,18 +42,25 @@ class OAuth2FilterBase(QgsServerFilter):
 
   """
 
-  # Configuration variables
-  access_token_url = OAUTH2_ACCESS_TOKEN_URL
-  authenticate_url = OAUTH2_AUTHENTICATE_URL
-  verify_tls = bool(OAUTH2_VERIFY_TLS)
-  debug = bool(OAUTH2_DEBUG)
+  def __init__(self):
+    # Configuration variables
+    self.access_token_url = OAUTH2_ACCESS_TOKEN_URL
+    self.authenticate_url = OAUTH2_AUTHENTICATE_URL
+    self.verify_tls = bool(OAUTH2_VERIFY_TLS)
+    self.debug = bool(OAUTH2_DEBUG)
 
-  scope = OAUTH2_SCOPE
+    self.scope = OAUTH2_SCOPE
 
-  # Store request_token -> dicts of request_token information
-  request_storage = SqliteCache("/tmp/outh2_request_storage")
-  # Store oauth_token -> dict of oauth token information
-  token_storage = SqliteCache("/tmp/outh2_token_storage")
+    # Store request_token -> dicts of request_token information
+    self.request_storage = SqliteCache("/tmp/outh2_request_storage")
+    # Store oauth_token -> dict of oauth token information
+    self.token_storage = SqliteCache("/tmp/outh2_token_storage")
+
+    log(f"init: access_token_url:{access_token_url}")
+    log(f"init: authenticate_url:{authenticate_url}")
+    log(f"init: scope:{scope}")
+    log(f"init: verify_tls:{verify_tls}")
+    log(f"init: debug:{debug}")
 
   def log(self, msg):
     QgsMessageLog.logMessage(f"[OAUTH2] {msg}")
