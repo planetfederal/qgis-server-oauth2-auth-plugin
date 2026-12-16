@@ -276,7 +276,7 @@ class OAuth2FilterBase(QgsServerFilter):
         url = urlparser.urlunparse((scheme, domain, path, params, query, fragment))
         self.log(f"get_access_token: set redirect_url = {url}")
         self.redirect_url = url
-        return None
+        return access_token
       except Exception as e:
         raise OAuthException(500, "Cannot verify access_token!") from e
 
