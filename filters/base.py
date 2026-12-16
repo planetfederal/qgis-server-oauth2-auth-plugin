@@ -315,7 +315,10 @@ class OAuth2FilterBase(QgsServerFilter):
         self.logDebug(f"requestReady: access_token: {self.access_token}")
         if self.access_token is None:
           # We need to login: skip the core server processing
-          self.logDebug("requestReady: skip the core server processing")
+          self.logDebug("requestReady: skip the core server processing for login")
+          should_handle_auth(request)
+        else:
+          self.logDebug("requestReady: skip the core server processing for redirect")
           should_handle_auth(request)
 
       except OAuthException as e:
