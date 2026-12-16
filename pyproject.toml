@@ -11,6 +11,10 @@ exclude = [
 ]
 line-length = 150
 target-version = "py311"
+indent-width = 2
+
+[tool.ruff.format]
+indent-style = "space"
 
 [tool.ruff.lint]
 select = ["E", "F", "B"]
