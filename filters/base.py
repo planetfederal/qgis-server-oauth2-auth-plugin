@@ -42,7 +42,8 @@ class OAuth2FilterBase(QgsServerFilter):
 
   """
 
-  def __init__(self):
+  def __init__(self, serverIface):
+    super().__init__(serverIface)
     # Configuration variables
     self.access_token_url = OAUTH2_ACCESS_TOKEN_URL
     self.authenticate_url = OAUTH2_AUTHENTICATE_URL
