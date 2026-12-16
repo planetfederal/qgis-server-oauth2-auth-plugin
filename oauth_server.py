@@ -22,73 +22,79 @@ from .oauth_settings import *
 sys.path.append(os.path.join(os.path.dirname(__file__)))
 
 
+def log(msg):
+  QgsMessageLog.logMessage(f"[OAUTH2] {msg}")
+
+
 class OAuthQgisService(QgsService):
-    # Just to avoid to execute WMS requests when auth is not valid yet
+  # Just to avoid to execute WMS requests when auth is not valid yet
 
-    def name(self):
-        return "OAUTH"
+  def name(self):
+    return "OAUTH"
 
-    def version(self):
-        return "1.0.0"
+  def version(self):
+    return "1.0.0"
 
-    def executeRequest(self, request, response, project):
-        try:
-            QgsMessageLog.logMessage("OAuthQgisService receive a request!")
-            response.setHeader("Content-Type", "plain/text")
-            response.setStatusCode(200)
-            response.clear()
-            response.write("Fake")
-        except Exception as e:  # noqa: BLE001
-            QgsMessageLog.logMessage(f"OAuthQgisService FAILED: {e}")
+  def executeRequest(self, request, response, project):
+    try:
+      log("OAuthQgisService: receive a request!")
+      response.setHeader("Content-Type", "plain/text")
+      response.setStatusCode(200)
+      response.clear()
+      response.write("Fake")
+    except Exception as e:  # noqa: BLE001
+      log(f"OAuthQgisService: FAILED: {e}")
 
 
 class OAuthServer:
-    def __init__(self, serverIface):
-        # Get selected filter from settings
-        QgsMessageLog.logMessage("OAuthServer STARting!\n")
-        try:
-            module = importlib.import_module(
-                f"filters.{OAUTH2_AUTHORIZATION_SERVICE_PROVIDER}",
-            )
-            klass_name = f"OAuth2Filter{OAUTH2_AUTHORIZATION_SERVICE_PROVIDER.title()}"
-            klass = getattr(module, klass_name)
-            serverIface.registerFilter(klass(serverIface), 100)
-            QgsMessageLog.logMessage("OAuthServer STARTED!\n")
+  def __init__(self, serverIface):
+    # Get selected filter from settings
+    QgsMessageLog.logMessage("OAuthServer: STARTING!")
+    try:
+      module = importlib.import_module(
+        f"filters.{OAUTH2_AUTHORIZATION_SERVICE_PROVIDER}",
+      )
+      klass_name = f"OAuth2Filter{OAUTH2_AUTHORIZATION_SERVICE_PROVIDER.title()}"
+      klass = getattr(module, klass_name)
+      serverIface.registerFilter(klass(serverIface), 100)
+      log("OAuthServer: OAuth2Filter registered!")
 
-            serverIface.serviceRegistry().registerService(OAuthQgisService())
-            QgsMessageLog.logMessage("OAuthQgisService STARTED!\n")
-        except (ImportError, AttributeError) as e:
-            QgsMessageLog.logMessage(f"[OAUTH2] ERROR importing provider {OAUTH2_AUTHORIZATION_SERVICE_PROVIDER} {e}")
+      serverIface.serviceRegistry().registerService(OAuthQgisService())
+      log("OAuthQgisService: OAuthQgisService registered!")
+    except (ImportError, AttributeError) as e:
+      log(f"[OAUTH2] ERROR importing provider {OAUTH2_AUTHORIZATION_SERVICE_PROVIDER} {e}")
+
+    log("OAuthServer: DONE!")
 
 
 class FakeOAuthServer:
-    def __init__(self, iface):
-        # Save reference to the QGIS interface
-        self.iface = iface
+  def __init__(self, iface):
+    # Save reference to the QGIS interface
+    self.iface = iface
 
-    def initGui(self):
-        # Create action that will start plugin
-        self.action = QAction(QIcon(":/plugins/"), "About OAuth Server plugin", self.iface.mainWindow())
-        # Add toolbar button and menu item
-        self.iface.addPluginToMenu("OAuth Server plugin", self.action)
-        # connect the action to the run method
-        QObject.connect(self.action, SIGNAL("activated()"), self.about)
+  def initGui(self):
+    # Create action that will start plugin
+    self.action = QAction(QIcon(":/plugins/"), "About OAuth Server plugin", self.iface.mainWindow())
+    # Add toolbar button and menu item
+    self.iface.addPluginToMenu("OAuth Server plugin", self.action)
+    # connect the action to the run method
+    QObject.connect(self.action, SIGNAL("activated()"), self.about)
 
-    def unload(self):
-        # Remove the plugin menu item and icon
-        self.iface.removePluginMenu("OAuth Server plugin", self.action)
+  def unload(self):
+    # Remove the plugin menu item and icon
+    self.iface.removePluginMenu("OAuth Server plugin", self.action)
 
-    # run
-    def about(self):
-        QMessageBox.information(
-            self.iface.mainWindow(),
-            QCoreApplication.translate(" OAuth Server plugin", " OAuth Server plugin"),
-            QCoreApplication.translate(
-                " OAuth Server plugin",
-                ' OAuth Server plugin is a simple OAuth implementation for QGIS Server. See the <a href="https://github.com/boundlessgeo/qgis-server-oauth2-auth-plugin/blob/master/README.rst">README</a> for more information.',
-            ),
-        )
+  # run
+  def about(self):
+    QMessageBox.information(
+      self.iface.mainWindow(),
+      QCoreApplication.translate(" OAuth Server plugin", " OAuth Server plugin"),
+      QCoreApplication.translate(
+        " OAuth Server plugin",
+        ' OAuth Server plugin is a simple OAuth implementation for QGIS Server. See the <a href="https://github.com/boundlessgeo/qgis-server-oauth2-auth-plugin/blob/master/README.rst">README</a> for more information.',
+      ),
+    )
 
 
 if __name__ == "__main__":
-    pass
+  pass
