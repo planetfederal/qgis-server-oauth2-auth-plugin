@@ -7,9 +7,9 @@ homepage=https://github.com/boundlessgeo/qgis-server-oauth2-auth-plugin
 repository=https://github.com/boundlessgeo/qgis-server-oauth2-auth-plugin
 
 description=This is a simple OAuth plugin for the QGIS MapServer
-version=version 1.1
-author=Alessandro Pasotti (Boundless)
-email=apasotti@boundlessgeo.com
+version=version 2.0
+author=Benoit De Mezzo (Oslandia)
+email=benoit.de.mezzo@oslandia.com
 ; if True it's a server plugin
 server=True
 
@@ -21,5 +21,6 @@ about=This is an highly experimental proof-of-concept plugin for QGIS Server
       that protects the server using OAuth2 for authorization (and delegated
       authentication).
 
+      Fork from Alessandro Pasotti (Boundless, apasotti@boundlessgeo.com)
 
 icon=icons/oauth_logo_final.svg
