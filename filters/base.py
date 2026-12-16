@@ -28,6 +28,10 @@ class OAuthException(Exception):
     self.error_code = error_code
 
 
+def str2bool(string: str):
+  return string.lower() == "true" or string.lower() == "1" or string.lower() == "on"
+
+
 class OAuth2FilterBase(QgsServerFilter):
   """
   Base class for OAuth 2, standard implementations just need to
@@ -47,8 +51,8 @@ class OAuth2FilterBase(QgsServerFilter):
     # Configuration variables
     self.access_token_url = OAUTH2_ACCESS_TOKEN_URL
     self.authenticate_url = OAUTH2_AUTHENTICATE_URL
-    self.verify_tls = bool(OAUTH2_VERIFY_TLS)
-    self.debug = bool(OAUTH2_DEBUG)
+    self.verify_tls = str2bool(OAUTH2_VERIFY_TLS)
+    self.debug = str2bool(OAUTH2_DEBUG)
 
     self.scope = OAUTH2_SCOPE
 
