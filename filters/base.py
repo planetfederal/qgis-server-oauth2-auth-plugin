@@ -78,7 +78,7 @@ class OAuth2FilterBase(QgsServerFilter):
 
   def get_current_url(self):
     iface = self.serverInterface()
-    is_https = iface.getEnv("HTTPS") == "on" or self.force_https
+    is_https = str2bool(iface.getEnv("HTTPS")) or self.force_https
     url = "http{}://{}".format(
       "s" if is_https else "",
       os.environ.get("QGIS_SERVER_NAME"),
@@ -93,7 +93,7 @@ class OAuth2FilterBase(QgsServerFilter):
     # scheme, domain, path, params, query, fragment = urlparser.urlparse(self.get_current_url())
     self.logDebug(f"get_callback_url: server name={os.environ.get('QGIS_SERVER_NAME')}")
     # parsed = urlparser.urlparse(self.get_current_url())
-    is_https = iface.getEnv("HTTPS") == "on" or self.force_https
+    is_https = str2bool(self.serverInterface().getEnv("HTTPS")) or self.force_https
     return urlparser.urlunparse(("https" if is_https else "http", os.environ.get("QGIS_SERVER_NAME"), "callback/", "", "", ""))
 
   def redirect(self, url):
