@@ -49,7 +49,7 @@ class OAuthQgisService(QgsService):
 class OAuthServer:
   def __init__(self, serverIface):
     # Get selected filter from settings
-    QgsMessageLog.logMessage("OAuthServer: STARTING!")
+    log("OAuthServer: STARTING!")
     try:
       module = importlib.import_module(
         f"filters.{OAUTH2_AUTHORIZATION_SERVICE_PROVIDER}",

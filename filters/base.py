@@ -23,7 +23,8 @@ from .oauth_client import OAuthClient
 
 
 class OAuthException(Exception):
-  def __init__(self, error_code):
+  def __init__(self, error_code, msg):
+    super().__init__(msg)
     self.error_code = error_code
 
 
