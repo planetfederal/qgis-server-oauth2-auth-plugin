@@ -198,11 +198,14 @@ class OAuth2FilterBase(QgsServerFilter):
       access_token = dict(urlparser.parse_qsl(content))
     except (AttributeError, TypeError):
       access_token = content
-      claims = jwt.decode(
-        str(access_token).encode("utf-8"),
-        options={"verify_signature": False},
-      )
-      self.log(f"authenticated: claims: {claims}")
+      try:
+        claims = jwt.decode(
+          str(access_token["access_token"]).encode("utf-8"),
+          options={"verify_signature": False},
+        )
+        self.log(f"authenticated: claims: {claims}")
+      except Exception as e:
+        self.log(f"authenticated: unable to read claims: {e}")
     self.token_storage[access_token["access_token"]] = str(access_token).encode("utf-8")
     self.log(f"authenticated: Storing access_token {access_token}")
 
