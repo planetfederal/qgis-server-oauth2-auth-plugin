@@ -29,7 +29,7 @@ class OAuthException(Exception):
 
 
 def str2bool(string: str):
-  return string.lower() == "true" or string.lower() == "1" or string.lower() == "on"
+  return string.lower() == "true" or string.lower() == "1" or string.lower() == "on" or string.lower() == "yes"
 
 
 class OAuth2FilterBase(QgsServerFilter):
@@ -53,6 +53,7 @@ class OAuth2FilterBase(QgsServerFilter):
     self.authenticate_url = OAUTH2_AUTHENTICATE_URL
     self.verify_tls = str2bool(OAUTH2_VERIFY_TLS)
     self.debug = str2bool(OAUTH2_DEBUG)
+    self.force_https = str2bool(OAUTH2_FORCE_HTTPS)
 
     self.scope = OAUTH2_SCOPE
 
@@ -65,6 +66,7 @@ class OAuth2FilterBase(QgsServerFilter):
     self.log(f"init: authenticate_url:{self.authenticate_url}")
     self.log(f"init: scope:{self.scope}")
     self.log(f"init: verify_tls:{self.verify_tls}")
+    self.log(f"init: force_https:{self.force_https}")
     self.log(f"init: debug:{self.debug}")
 
   def log(self, msg):
@@ -76,8 +78,9 @@ class OAuth2FilterBase(QgsServerFilter):
 
   def get_current_url(self):
     iface = self.serverInterface()
+    is_https = iface.getEnv("HTTPS") == "on" or self.force_https
     url = "http{}://{}".format(
-      "s" if iface.getEnv("HTTPS") == "on" else "",
+      "s" if is_https else "",
       os.environ.get("QGIS_SERVER_NAME"),
     )
     if iface.getEnv("SERVER_PORT") != "80":
@@ -90,7 +93,8 @@ class OAuth2FilterBase(QgsServerFilter):
     # scheme, domain, path, params, query, fragment = urlparser.urlparse(self.get_current_url())
     self.logDebug(f"get_callback_url: server name={os.environ.get('QGIS_SERVER_NAME')}")
     # parsed = urlparser.urlparse(self.get_current_url())
-    return urlparser.urlunparse(("https", os.environ.get("QGIS_SERVER_NAME"), "callback/", "", "", ""))
+    is_https = iface.getEnv("HTTPS") == "on" or self.force_https
+    return urlparser.urlunparse(("https" if is_https else "http", os.environ.get("QGIS_SERVER_NAME"), "callback/", "", "", ""))
 
   def redirect(self, url):
     self.log(f"Redirecting: {self.redirect_url}")
@@ -295,6 +299,7 @@ class OAuth2FilterBase(QgsServerFilter):
 
     request.setParameter("SERVICE", "OAUTH")
     request.setParameter("REQUEST", "LOGIN")
+    request.setParameter("VERSION", "1.0.0")
 
     # Check settings:
     if not OAUTH2_CLIENT_ID or not OAUTH2_CLIENT_SECRET:
