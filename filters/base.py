@@ -323,6 +323,7 @@ class OAuth2FilterBase(QgsServerFilter):
             should_handle_auth(request)
           else:
             self.logDebug("requestReady: receive a VALIDATED request for qgis-server")
+            request.removeParameter("ACCESS_TOKEN")
 
       except OAuthException as e:
         self.exception = e
