@@ -292,8 +292,8 @@ class OAuth2FilterBase(QgsServerFilter):
     self.access_token = None
     self.exception = None
     request = self.serverInterface().requestHandler()
-    params = request.parameterMap()
 
+    params = request.parameterMap()
     for k, v in params.items():
       self.logDebug(f"requestReady: Request parameters: {k}: {v}")
 
@@ -315,11 +315,14 @@ class OAuth2FilterBase(QgsServerFilter):
         self.logDebug(f"requestReady: access_token: {self.access_token}")
         if self.access_token is None:
           # We need to login: skip the core server processing
-          self.logDebug("requestReady: skip the core server processing for login")
+          self.logDebug("requestReady: receive a NON authenticated request, skip the core server processing for login")
           should_handle_auth(request)
         else:
-          self.logDebug("requestReady: skip the core server processing for redirect")
-          should_handle_auth(request)
+          if request.parameterMap().get("SERVICE") is None:
+            self.logDebug("requestReady: receive a callback request, skip the core server processing for redirect")
+            should_handle_auth(request)
+          else:
+            self.logDebug("requestReady: receive a VALIDATED request for qgis-server")
 
       except OAuthException as e:
         self.exception = e
