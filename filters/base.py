@@ -297,13 +297,16 @@ class OAuth2FilterBase(QgsServerFilter):
     for k, v in params.items():
       self.logDebug(f"requestReady: Request parameters: {k}: {v}")
 
+    def should_handle_auth(request):
+      request.setParameter("SERVICE", "OAUTH")
+      request.setParameter("REQUEST", "LOGIN")
+      request.setParameter("VERSION", "1.0.0")
+
     # Check settings:
     if not OAUTH2_CLIENT_ID or not OAUTH2_CLIENT_SECRET:
       self.exception = OAuthException(500, "Configuration error: OAUTH2_CLIENT_ID or OAUTH2_CLIENT_SECRET are not set!")
       request.setParameter("DENIED", "Bad_conf")
-      request.setParameter("SERVICE", "OAUTH")
-      request.setParameter("REQUEST", "LOGIN")
-      request.setParameter("VERSION", "1.0.0")
+      should_handle_auth(request)
 
     else:
       # Try to get a valid access_token
@@ -313,17 +316,13 @@ class OAuth2FilterBase(QgsServerFilter):
         if self.access_token is None:
           # We need to login: skip the core server processing
           self.logDebug("requestReady: skip the core server processing")
-          request.setParameter("SERVICE", "OAUTH")
-          request.setParameter("REQUEST", "LOGIN")
-          request.setParameter("VERSION", "1.0.0")
+          should_handle_auth(request)
 
       except OAuthException as e:
         self.exception = e
         self.log(f"requestReady: we failed with {e}")
         request.setParameter("DENIED", "Bad_token")
-        request.setParameter("SERVICE", "OAUTH")
-        request.setParameter("REQUEST", "LOGIN")
-        request.setParameter("VERSION", "1.0.0")
+        should_handle_auth(request)
 
     self.logDebug("requestReady: DONE")
 
